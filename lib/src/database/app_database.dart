@@ -18,7 +18,7 @@ class AppDatabase {
     final path = join(dbPath, filePath);
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _onUpgradeDB,
     );
@@ -40,6 +40,31 @@ class AppDatabase {
     await db.execute('''
       CREATE INDEX idx_cached_cities_name ON cached_cities(name)
     ''');
+
+    await db.execute('''
+      CREATE TABLE cached_forecasts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        city_name TEXT NOT NULL,
+        date TEXT NOT NULL,
+        weekday TEXT,
+        max INTEGER,
+        min INTEGER,
+        humidity INTEGER,
+        cloudiness REAL,
+        rain REAL,
+        rain_probability INTEGER,
+        wind_speedy TEXT,
+        sunrise TEXT,
+        sunset TEXT,
+        moon_phase TEXT,
+        description TEXT,
+        condition TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE INDEX idx_cached_forecasts_city_name ON cached_forecasts(city_name)
+    ''');
   }
 
   Future<void> _onUpgradeDB(
@@ -51,6 +76,32 @@ class AppDatabase {
       await db.execute(
         'ALTER TABLE cached_cities ADD COLUMN condition_slug TEXT;',
       );
+    }
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS cached_forecasts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          city_name TEXT NOT NULL,
+          date TEXT NOT NULL,
+          weekday TEXT,
+          max INTEGER,
+          min INTEGER,
+          humidity INTEGER,
+          cloudiness REAL,
+          rain REAL,
+          rain_probability INTEGER,
+          wind_speedy TEXT,
+          sunrise TEXT,
+          sunset TEXT,
+          moon_phase TEXT,
+          description TEXT,
+          condition TEXT
+        )
+      ''');
+
+      await db.execute('''
+        CREATE INDEX IF NOT EXISTS idx_cached_forecasts_city_name ON cached_forecasts(city_name)
+      ''');
     }
   }
 

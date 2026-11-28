@@ -80,6 +80,15 @@ class ListCityController extends ChangeNotifier {
 
       if (entities.isNotEmpty) {
         await localRepository.saveAllCities(entities);
+        // Persiste no banco a lista de previsões dos próximos dias para cada cidade
+        for (final city in allCities) {
+          if (city.forecast.isNotEmpty) {
+            await localRepository.saveForecastsForCity(
+              city.cityName,
+              city.forecast,
+            );
+          }
+        }
       }
     } on TimeoutException catch (e) {
       errorMessage =
@@ -132,43 +141,46 @@ class ListCityController extends ChangeNotifier {
 
     if (validCached.isNotEmpty) {
       // Converte as entidades persistidas do banco para a lista consumida pela UI
-      allCities = validCached
-          .map(
-            (cached) {
-              final cityName = cached.name.trim();
-              final state = (cached.state.trim() != 'não definida')
-                  ? cached.state.trim()
-                  : '';
-              final cityDisplay =
-                  state.isNotEmpty ? '$cityName, $state' : cityName;
+      final List<WeatherForecastModel> loadedCities = [];
 
-              return WeatherForecastModel(
-                cityName: cityName,
-                city: cityDisplay,
-                temp: cached.temp?.toInt() ?? 0,
-                description: cached.description ?? 'Sem dados',
-                conditionSlug: cached.conditionSlug ?? '',
-                date: '',
-                time: '',
-                conditionCode: '',
-                currently: '',
-                imgId: '',
-                humidity: 0,
-                cloudiness: 0.0,
-                rain: 0.0,
-                windSpeedy: '',
-                windDirection: 0,
-                windCardinal: '',
-                sunrise: '',
-                sunset: '',
-                moonPhase: '',
-                timezone: '',
-                forecast: [],
-              );
-            },
-          )
-          .toList();
+      for (final cached in validCached) {
+        final cityName = cached.name.trim();
+        final state = (cached.state.trim() != 'não definida')
+            ? cached.state.trim()
+            : '';
+        final cityDisplay = state.isNotEmpty ? '$cityName, $state' : cityName;
 
+        // Busca as previsões salvas dos próximos dias para essa cidade
+        final forecasts = await localRepository.getForecastsForCity(cityName);
+
+        loadedCities.add(
+          WeatherForecastModel(
+            cityName: cityName,
+            city: cityDisplay,
+            temp: cached.temp?.toInt() ?? 0,
+            description: cached.description ?? 'Sem dados',
+            conditionSlug: cached.conditionSlug ?? '',
+            date: '',
+            time: '',
+            conditionCode: '',
+            currently: '',
+            imgId: '',
+            humidity: 0,
+            cloudiness: 0.0,
+            rain: 0.0,
+            windSpeedy: '',
+            windDirection: 0,
+            windCardinal: '',
+            sunrise: '',
+            sunset: '',
+            moonPhase: '',
+            timezone: '',
+            forecast: forecasts,
+          ),
+        );
+      }
+
+      allCities = loadedCities;
       filteredCities = List.from(allCities);
       isOfflineMode = true;
     }
