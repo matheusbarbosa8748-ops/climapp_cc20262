@@ -38,6 +38,34 @@ class _ListCityScreenState extends State<ListCityScreen> {
         }
 
         return Scaffold(
+          appBar: AppBar(
+            backgroundColor: const Color(0xFF00457D),
+            foregroundColor: Colors.white,
+            elevation: 0,
+            centerTitle: true,
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Climapp',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (controller.deviceCountry.isNotEmpty)
+                  Text(
+                    'País: ${controller.deviceCountry}',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+              ],
+            ),
+          ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () {
               Navigator.push(

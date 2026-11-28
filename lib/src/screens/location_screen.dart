@@ -1,6 +1,8 @@
 import 'package:climapp_cc20262/src/screens/list_city_screen.dart';
+import 'package:climapp_cc20262/src/services/device_info_service.dart';
 import 'package:climapp_cc20262/src/services/location_service.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class LocationScreen extends StatefulWidget {
   const LocationScreen({required this.locationService, super.key});
@@ -22,6 +24,7 @@ enum _LocationScreenStateKind {
 class _LocationScreenState extends State<LocationScreen> {
   _LocationScreenStateKind _state = _LocationScreenStateKind.loading;
   LocationDetails? _location;
+  String _deviceCountry = '';
   bool _permanentlyDenied = false;
   String _errorMessage = '';
 
@@ -38,10 +41,13 @@ class _LocationScreenState extends State<LocationScreen> {
     });
 
     try {
+      final deviceInfoService = context.read<DeviceInfoService>();
+      final deviceCountry = await deviceInfoService.getDeviceCountry();
       final location = await widget.locationService.getCurrentLocation();
       if (!mounted) return;
       setState(() {
         _location = location;
+        _deviceCountry = deviceCountry;
         _state = _LocationScreenStateKind.ready;
       });
     } on LocationPermissionDeniedException catch (error) {
@@ -165,6 +171,18 @@ class _LocationScreenState extends State<LocationScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white, fontSize: 24),
           ),
+          if (_deviceCountry.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'País: $_deviceCountry',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFFADC4FF),
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             'Latitude: ${_location!.latitude}, '
