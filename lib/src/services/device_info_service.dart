@@ -10,9 +10,16 @@ class DeviceInfoService {
       final String? countryCode = await _channel.invokeMethod(
         'getDeviceCountry',
       );
-      return countryCode ?? "Deu Ruim";
+      if (countryCode != null &&
+          countryCode.isNotEmpty &&
+          countryCode != "Deu Ruim") {
+        return countryCode.toUpperCase();
+      }
+      return "BR";
     } on PlatformException {
-      return "Deu Ruim";
+      return "BR";
+    } catch (_) {
+      return "BR";
     }
   }
 }
